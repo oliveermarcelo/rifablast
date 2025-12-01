@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String   @id @default(cuid())
+  email                 String   @unique
+  password              String
+  name                  String
+  plan                  Plan     @default(STARTER)
+  messagesSentThisMonth Int      @default(0)
+  whatsappInstanceId    String?
+  stripeCustomerId      String?
+  stripeSubscriptionId  String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  contacts              Contact[]
+  lists                 ContactList[]
+  campaigns             Campaign[]
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  number    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  lists     ContactList[] @relation("ContactListContacts", references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, number], name: "userId_number")
+}
+
+model ContactList {
+  id        String   @id @default(cuid())
+  name      String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  contacts  Contact[] @relation("ContactListContacts")
+  createdAt DateTime @default(now())
+}
+
+model Campaign {
+  id        String   @id @default(cuid())
+  name      String
+  message   String
+  listId    String
+  list      ContactList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    CampaignStatus @default(PENDING)
+  sentCount Int      @default(0)
+  failCount Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model MessageLog {
+  id         String   @id @default(cuid())
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId String
+  contactId  String
+  status     MessageStatus
+  error      String?
+  createdAt  DateTime @default(now())
+}
+
+enum CampaignStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum Plan {
+  STARTER
+  PRO
+  TURBO
+}
