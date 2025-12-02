@@ -51,10 +51,8 @@ services:
     ports:
       - "4000:4000"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      - postgres
+      - redis
     networks:
       - rifanet
 
@@ -71,12 +69,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      api:
-        condition: service_started
+      - postgres
+      - redis
+      - api
     networks:
       - rifanet
 
@@ -90,7 +85,6 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      api:
-        condition: service_started
+      - api
     networks:
       - rifanet
