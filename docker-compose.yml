@@ -42,12 +42,16 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rifablast}:${POSTGRES_PASSWORD:-rifablast}@postgres:5432/${POSTGRES_DB:-rifablast}
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
       REDIS_URL: redis://redis:6379
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      EVOLUTION_BASE_URL: ${EVOLUTION_BASE_URL}
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "4000:4000"
     depends_on:
@@ -60,7 +64,6 @@ services:
     build:
       context: .
       dockerfile: packages/queue/Dockerfile
-    env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rifablast}:${POSTGRES_PASSWORD:-rifablast}@postgres:5432/${POSTGRES_DB:-rifablast}
       DATABASE_HOST: postgres
@@ -68,6 +71,10 @@ services:
       REDIS_URL: redis://redis:6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      EVOLUTION_BASE_URL: ${EVOLUTION_BASE_URL}
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       - postgres
       - redis
@@ -79,7 +86,6 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    env_file: .env
     environment:
       API_URL: http://api:4000
     ports:
