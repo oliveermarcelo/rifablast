@@ -42,6 +42,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    image: rifablast-api
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rifablast}:${POSTGRES_PASSWORD:-rifablast}@postgres:5432/${POSTGRES_DB:-rifablast}
       DATABASE_HOST: postgres
@@ -64,6 +65,7 @@ services:
     build:
       context: .
       dockerfile: packages/queue/Dockerfile
+    image: rifablast-worker
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rifablast}:${POSTGRES_PASSWORD:-rifablast}@postgres:5432/${POSTGRES_DB:-rifablast}
       DATABASE_HOST: postgres
@@ -86,6 +88,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+    image: rifablast-web
     environment:
       API_URL: http://api:4000
     ports:
